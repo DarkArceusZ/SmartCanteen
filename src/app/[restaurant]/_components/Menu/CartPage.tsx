@@ -55,15 +55,19 @@ const CartPage = (props: TCartPageProps) => {
 			toast.info("Please enter your name and phone number to place your order");
 			return;
 		}
-		await placeOrder(selectedProducts, paymentMethod);
-		resetSelectedProducts();
-		setViewReceipt(true);
+		const success = await placeOrder(selectedProducts, paymentMethod);
+		if (success) {
+			resetSelectedProducts();
+			setViewReceipt(true);
+		}
 	};
 
 	const onCancelOrder = async () => {
-		await cancelOrder();
-		resetSelectedProducts();
-		setViewReceipt(false);
+		const success = await cancelOrder();
+		if (success) {
+			resetSelectedProducts();
+			setViewReceipt(false);
+		}
 	};
 
 	// 1. If Order was REJECTED: Show rejection reason and allow "Start Another Order"

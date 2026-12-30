@@ -19,9 +19,9 @@ const OrderDefault: TOrderInitialType = {
 	resetSelectedProducts: noop,
 	sideSheetOpen: false,
 	setSideSheetOpen: noop,
-	placeOrder: () => new Promise(noop),
+	placeOrder: () => Promise.resolve(false),
 	placingOrder: false,
-	cancelOrder: noop,
+	cancelOrder: () => Promise.resolve(false),
 	cancelingOrder: false,
 	loginOpen: false,
 	setLoginOpen: noop,
@@ -92,46 +92,65 @@ export const OrderProvider = ({ children }: TOrderProviderProps) => {
 		setSelectedProducts([]);
 	}, []);
 
-	const placeOrder = async (products: Array<TMenuCustom>, paymentMethod?: "cash" | "upi") => {
+	const placeOrder = async (products: Array<TMenuCustom>, paymentMethod?: "cash" | "upi"): Promise<boolean> => {
 		if (session.status !== "authenticated" || !session.data?.customer?._id) {
 			setLoginOpen(true);
 			toast.info("Please enter your name and phone number to complete order");
-			return;
+			return false;
 		}
 		setPlacingOrder(true);
 		setDismissedOrderId(null);
-		const req = await fetch("/api/order/place", {
-			method: "POST",
-			body: JSON.stringify({
-				products: products.map((product) => pick(product, ["_id", "quantity"])),
-				paymentMethod: paymentMethod || "cash",
-			}),
-		});
-		const res = await req.json();
+		try {
+			const req = await fetch("/api/order/place", {
+				method: "POST",
+				body: JSON.stringify({
+					products: products.map((product) => pick(product, ["_id", "quantity"])),
+					paymentMethod: paymentMethod || "cash",
+				}),
+			});
+			const res = await req.json();
 
-		if (!req.ok) {
-			if (res?.message?.toLowerCase().includes("name and phone")) {
-				setLoginOpen(true);
+			if (!req.ok) {
+				if (res?.message?.toLowerCase().includes("name and phone")) {
+					setLoginOpen(true);
+				}
+				toast.error(res?.message || "Failed to place order");
+				return false;
 			}
-			toast.error(res?.message || "Failed to place order");
-		} else {
 			toast.success(res?.message || "Order placed successfully!");
+			await mutate();
+			await mutateHistory();
+			return true;
+		} catch (error) {
+			console.error("Failed to place order:", error);
+			toast.error("Could not place order. Please check your connection and try again.");
+			return false;
+		} finally {
+			setPlacingOrder(false);
 		}
-		await mutate();
-		await mutateHistory();
-		setPlacingOrder(false);
 	};
 
-	const cancelOrder = async () => {
+	const cancelOrder = async (): Promise<boolean> => {
 		setCancelingOrder(true);
-		const req = await fetch("/api/order/cancel", { method: "POST" });
-		const res = await req.json();
+		try {
+			const req = await fetch("/api/order/cancel", { method: "POST" });
+			const res = await req.json();
 
-		if (!req.ok) toast.error(res?.message);
-		else toast.warn("Order cancelled");
-		await mutate();
-		await mutateHistory();
-		setCancelingOrder(false);
+			if (!req.ok) {
+				toast.error(res?.message || "Failed to cancel order");
+				return false;
+			}
+			toast.warn("Order cancelled");
+			await mutate();
+			await mutateHistory();
+			return true;
+		} catch (error) {
+			console.error("Failed to cancel order:", error);
+			toast.error("Could not cancel order. Please check your connection and try again.");
+			return false;
+		} finally {
+			setCancelingOrder(false);
+		}
 	};
 
 	useEffect(() => {
@@ -177,9 +196,9 @@ export type TOrderInitialType = {
 	resetSelectedProducts: () => void;
 	sideSheetOpen: boolean;
 	setSideSheetOpen: (open: boolean) => void;
-	placeOrder: (products: Array<TMenuCustom>, paymentMethod?: "cash" | "upi") => Promise<void>;
+	placeOrder: (products: Array<TMenuCustom>, paymentMethod?: "cash" | "upi") => Promise<boolean>;
 	placingOrder: boolean;
-	cancelOrder: () => void;
+	cancelOrder: () => Promise<boolean>;
 	cancelingOrder: boolean;
 	loginOpen: boolean;
 	setLoginOpen: (open: boolean) => void;
