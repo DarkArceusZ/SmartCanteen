@@ -39,12 +39,7 @@ const CartPage = (props: TCartPageProps) => {
 	const { setSideSheetHeading } = props;
 
 	useEffect(() => {
-		const nextHeading =
-			selectedProducts.length > 0 && !viewReceipt
-				? "Your Cart"
-				: order?.products?.length
-					? "Digital Receipt"
-					: "Your Cart";
+		const nextHeading = selectedProducts.length > 0 && !viewReceipt ? "Your Cart" : order?.products?.length ? "Digital Receipt" : "Your Cart";
 
 		if (lastHeadingRef.current !== nextHeading) {
 			lastHeadingRef.current = nextHeading;

@@ -13,7 +13,7 @@ const highlights = [
 
 const ExplorePage = () => {
 	const router = useRouter();
-	const { restaurant, loading } = useRestaurant();
+	const { restaurant, loading, error } = useRestaurant();
 	const profile = restaurant?.profile;
 	const restaurantName = profile?.name ?? "SmartCanteen AI";
 	const address = profile?.address ?? "College campus canteen";
@@ -25,6 +25,10 @@ const ExplorePage = () => {
 		params.set("tab", "menu");
 		router.replace(`${window.location.pathname}?${params.toString()}`);
 	};
+
+	if (error && !loading && !restaurant) {
+		return <div className="explorePage explorePageLoading">Unable to load canteen details right now. Please try again shortly.</div>;
+	}
 
 	if (loading || !restaurant) {
 		return <div className="explorePage explorePageLoading">Loading canteen details...</div>;

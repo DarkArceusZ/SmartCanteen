@@ -42,7 +42,13 @@ export async function generateMetadata({ params }: IRestaurantProps): Promise<Me
 
 const Restaurant = async ({ params }: IRestaurantProps) => {
 	const { restaurant } = await params;
-	const [profile, accountRaw] = await Promise.all([getRestaurantProfile(restaurant), getRestaurantData(restaurant)]);
+	const [profile, accountRaw] = await Promise.all([
+		getRestaurantProfile(restaurant),
+		getRestaurantData(restaurant).catch((err) => {
+			console.warn(`Failed to load restaurant data for ${restaurant}:`, err);
+			return null;
+		}),
+	]);
 	const name = profile?.name ?? capitalize(restaurant);
 
 	const initialRestaurant = accountRaw

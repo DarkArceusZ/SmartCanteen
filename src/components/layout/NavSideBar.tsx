@@ -80,16 +80,14 @@ const NavSideBar = (props: TNavSideBar) => {
 			onMouseLeave={() => {
 				setForceCollapsed(false);
 				setExpanded(false);
-			}}
-		>
+			}}>
 			<div className="navTopAction">
 				<button
 					type="button"
 					className="navBackCircleBtn"
 					aria-label={forceCollapsed ? "Expand Sidebar" : "Collapse Sidebar / Go Back"}
 					title={forceCollapsed ? "Expand" : "Close / Back"}
-					onClick={onToggleSidebar}
-				>
+					onClick={onToggleSidebar}>
 					<Icon code={forceCollapsed ? "f054" : "f053"} size={13} type="solid" />
 				</button>
 			</div>

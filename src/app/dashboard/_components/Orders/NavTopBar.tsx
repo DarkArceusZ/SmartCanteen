@@ -32,13 +32,17 @@ const NavTopBar = (props: TNavTopBarProps) => {
 
 	const { orderRequest = [], orderActive = [], orderHistory = [] } = useAdmin();
 
-	const currentNav = subNavItems[tab] || subNavItems.orders;
+	const currentNav = subNavItems[tab];
 
 	useEffect(() => {
-		if (currentNav && !currentNav.some((item) => item.route === subTab)) {
+		if (currentNav && currentNav.length > 0 && !currentNav.some((item) => item.route === subTab)) {
 			queryParams.set({ subTab: currentNav[0]?.route });
 		}
 	}, [currentNav, queryParams, subTab]);
+
+	if (!currentNav || currentNav.length === 0) {
+		return null;
+	}
 
 	return (
 		<div className="navTopBar" id="navBar">
